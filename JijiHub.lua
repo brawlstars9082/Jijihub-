@@ -1,222 +1,36 @@
--- JijiHub | DOORS
--- Delta Executor (Android) - UI starter
--- This file creates the animated menu only.
--- The switches are visual placeholders; they do not grant server-side powers.
-
-local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
-
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
-
--- Remove an older copy
-local old = playerGui:FindFirstChild("JijiHub")
-if old then
-    old:Destroy()
-end
-
-local gui = Instance.new("ScreenGui")
-gui.Name = "JijiHub"
-gui.ResetOnSpawn = false
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-gui.Parent = playerGui
-
-local main = Instance.new("Frame")
-main.Name = "Main"
-main.Size = UDim2.fromOffset(280, 365)
-main.Position = UDim2.new(0.5, -140, 0.5, -182)
-main.BackgroundColor3 = Color3.fromRGB(20, 17, 29)
-main.BorderSizePixel = 0
-main.Parent = gui
-
-local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim.new(0, 14)
-mainCorner.Parent = main
-
-local outline = Instance.new("UIStroke")
-outline.Color = Color3.fromRGB(155, 85, 255)
-outline.Thickness = 1.6
-outline.Parent = main
-
-local scale = Instance.new("UIScale")
-scale.Scale = 0.85
-scale.Parent = main
-
-local top = Instance.new("Frame")
-top.Name = "TopBar"
-top.Size = UDim2.new(1, 0, 0, 48)
-top.BackgroundColor3 = Color3.fromRGB(34, 25, 48)
-top.BorderSizePixel = 0
-top.Parent = main
-
-local topCorner = Instance.new("UICorner")
-topCorner.CornerRadius = UDim.new(0, 14)
-topCorner.Parent = top
-
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -92, 1, 0)
-title.Position = UDim2.fromOffset(14, 0)
-title.BackgroundTransparency = 1
-title.Text = "JijiHub  |  DOORS"
-title.TextColor3 = Color3.fromRGB(220, 195, 255)
-title.TextSize = 17
-title.Font = Enum.Font.GothamBold
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.Parent = top
-
-local minimize = Instance.new("TextButton")
-minimize.Size = UDim2.fromOffset(34, 30)
-minimize.Position = UDim2.new(1, -44, 0, 9)
-minimize.BackgroundColor3 = Color3.fromRGB(85, 55, 115)
-minimize.Text = "—"
-minimize.TextColor3 = Color3.new(1, 1, 1)
-minimize.TextSize = 20
-minimize.Font = Enum.Font.GothamBold
-minimize.AutoButtonColor = false
-minimize.Parent = top
-Instance.new("UICorner", minimize).CornerRadius = UDim.new(0, 8)
-
-local content = Instance.new("Frame")
-content.Name = "Content"
-content.Position = UDim2.fromOffset(12, 58)
-content.Size = UDim2.new(1, -24, 1, -70)
-content.BackgroundTransparency = 1
-content.Parent = main
-
-local list = Instance.new("UIListLayout")
-list.Padding = UDim.new(0, 7)
-list.SortOrder = Enum.SortOrder.LayoutOrder
-list.Parent = content
-
-local features = {
-    "ESP",
-    "NoClip",
-    "Speed",
-    "God Mode",
-    "Auto Win",
-    "Free Revive",
-    "TP Players to Me"
-}
-
-local states = {}
-
-local function makeToggle(feature, order)
-    states[feature] = false
-
-    local button = Instance.new("TextButton")
-    button.Name = feature:gsub("%W", "") .. "Toggle"
-    button.Size = UDim2.new(1, 0, 0, 34)
-    button.BackgroundColor3 = Color3.fromRGB(43, 34, 58)
-    button.BorderSizePixel = 0
-    button.AutoButtonColor = false
-    button.Text = ""
-    button.LayoutOrder = order
-    button.Parent = content
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
-
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -65, 1, 0)
-    label.Position = UDim2.fromOffset(11, 0)
-    label.BackgroundTransparency = 1
-    label.Text = feature
-    label.TextColor3 = Color3.fromRGB(240, 235, 248)
-    label.TextSize = 13
-    label.Font = Enum.Font.GothamMedium
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Parent = button
-
-    local switch = Instance.new("Frame")
-    switch.Size = UDim2.fromOffset(42, 22)
-    switch.Position = UDim2.new(1, -51, 0.5, -11)
-    switch.BackgroundColor3 = Color3.fromRGB(83, 78, 91)
-    switch.BorderSizePixel = 0
-    switch.Parent = button
-    Instance.new("UICorner", switch).CornerRadius = UDim.new(1, 0)
-
-    local knob = Instance.new("Frame")
-    knob.Size = UDim2.fromOffset(16, 16)
-    knob.Position = UDim2.fromOffset(3, 3)
-    knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    knob.BorderSizePixel = 0
-    knob.Parent = switch
-    Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
-
-    button.Activated:Connect(function()
-        states[feature] = not states[feature]
-        local enabled = states[feature]
-
-        TweenService:Create(switch, TweenInfo.new(0.18), {
-            BackgroundColor3 = enabled
-                and Color3.fromRGB(145, 75, 235)
-                or Color3.fromRGB(83, 78, 91)
-        }):Play()
-
-        TweenService:Create(knob, TweenInfo.new(0.18), {
-            Position = enabled and UDim2.fromOffset(23, 3) or UDim2.fromOffset(3, 3)
-        }):Play()
-
-        TweenService:Create(button, TweenInfo.new(0.12), {
-            BackgroundColor3 = enabled
-                and Color3.fromRGB(58, 42, 79)
-                or Color3.fromRGB(43, 34, 58)
-        }):Play()
-    end)
-end
-
-for index, feature in ipairs(features) do
-    makeToggle(feature, index)
-end
-
--- Smooth opening animation
-TweenService:Create(scale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-    Scale = 1
-}):Play()
-
--- Minimize / restore
-local minimized = false
-minimize.Activated:Connect(function()
-    minimized = not minimized
-    content.Visible = not minimized
-    local targetSize = minimized and UDim2.fromOffset(280, 48) or UDim2.fromOffset(280, 365)
-    TweenService:Create(main, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-        Size = targetSize
-    }):Play()
-    minimize.Text = minimized and "+" or "—"
-end)
-
--- Touch-friendly dragging from the top bar
-local dragging = false
-local dragStart
-local startPosition
-
-top.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = true
-        dragStart = input.Position
-        startPosition = main.Position
-    end
-end)
-
-UserInputService.InputChanged:Connect(function(input)
-    if dragging and (input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseMovement) then
-        local delta = input.Position - dragStart
-        main.Position = UDim2.new(
-            startPosition.X.Scale,
-            startPosition.X.Offset + delta.X,
-            startPosition.Y.Scale,
-            startPosition.Y.Offset + delta.Y
-        )
-    end
-end)
-
-UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = false
-    end
-end)
-
-print("JijiHub UI loaded.")
+-- JijiHub | Video-style animated welcome screen (no settings)
+local Players=game:GetService("Players")
+local TweenService=game:GetService("TweenService")
+local UIS=game:GetService("UserInputService")
+local pg=Players.LocalPlayer:WaitForChild("PlayerGui")
+local old=pg:FindFirstChild("JijiHub"); if old then old:Destroy() end
+local gui=Instance.new("ScreenGui"); gui.Name="JijiHub"; gui.ResetOnSpawn=false; gui.IgnoreGuiInset=true; gui.Parent=pg
+local function make(c,p,parent) local o=Instance.new(c); for k,v in pairs(p) do o[k]=v end; o.Parent=parent; return o end
+local function round(o,r) make("UICorner",{CornerRadius=UDim.new(0,r)},o) end
+local function tw(o,t,p,s) TweenService:Create(o,TweenInfo.new(t,s or Enum.EasingStyle.Sine,Enum.EasingDirection.InOut),p):Play() end
+local blue=Color3.fromRGB(91,174,255)
+local win=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromOffset(330,270),BackgroundColor3=Color3.fromRGB(20,23,33),BorderSizePixel=0},gui); round(win,15)
+make("UIStroke",{Color=Color3.fromRGB(91,150,225),Thickness=1.5,Transparency=.18},win)
+local bar=make("Frame",{Size=UDim2.new(1,0,0,27),BackgroundColor3=Color3.fromRGB(31,35,48),BorderSizePixel=0},win); round(bar,15)
+for i,c in ipairs({Color3.fromRGB(255,96,105),Color3.fromRGB(255,193,82),Color3.fromRGB(83,211,135)}) do local d=make("Frame",{Position=UDim2.fromOffset(11+(i-1)*13,10),Size=UDim2.fromOffset(7,7),BackgroundColor3=c,BorderSizePixel=0},bar); round(d,8) end
+make("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(90,0),Size=UDim2.fromOffset(150,27),Font=Enum.Font.GothamMedium,Text="JijiHub",TextColor3=Color3.fromRGB(190,199,218),TextSize=12},bar)
+local stage=make("Frame",{Position=UDim2.fromOffset(10,36),Size=UDim2.new(1,-20,1,-46),BackgroundColor3=Color3.fromRGB(24,29,43),BorderSizePixel=0,ClipsDescendants=true},win); round(stage,11)
+for i=1,24 do local x=((i*37)%97)/100; local y=((i*61)%83)/100; local star=make("Frame",{Position=UDim2.fromScale(x,y),Size=UDim2.fromOffset(2,2),BackgroundColor3=Color3.fromRGB(119,157,205),BackgroundTransparency=.45,BorderSizePixel=0},stage); round(star,5) end
+local glow=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.49),Size=UDim2.fromOffset(205,91),BackgroundColor3=Color3.fromRGB(38,78,132),BackgroundTransparency=.18,BorderSizePixel=0},stage); round(glow,100)
+local bot=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.34),Size=UDim2.fromOffset(67,59),BackgroundColor3=Color3.fromRGB(34,43,62),BorderSizePixel=0},stage); round(bot,16)
+make("UIStroke",{Color=blue,Thickness=2},bot)
+make("Frame",{AnchorPoint=Vector2.new(.5,1),Position=UDim2.new(.5,0,0,1),Size=UDim2.fromOffset(2,12),BackgroundColor3=blue,BorderSizePixel=0},bot)
+local light=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,0,-11),Size=UDim2.fromOffset(7,7),BackgroundColor3=Color3.fromRGB(104,221,255),BorderSizePixel=0},bot); round(light,8)
+for i=1,2 do local eye=make("Frame",{Position=UDim2.fromOffset(i==1 and 16 or 42,19),Size=UDim2.fromOffset(9,12),BackgroundColor3=Color3.fromRGB(174,221,255),BorderSizePixel=0},bot); round(eye,4) end
+make("Frame",{Position=UDim2.fromOffset(25,41),Size=UDim2.fromOffset(17,2),BackgroundColor3=blue,BorderSizePixel=0},bot)
+local hi=make("TextLabel",{BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,0),Position=UDim2.fromScale(.5,.66),Size=UDim2.new(1,-20,0,25),Font=Enum.Font.GothamMedium,Text="Привет от",TextColor3=Color3.fromRGB(220,226,240),TextSize=17,TextTransparency=1},stage)
+local logo=make("TextLabel",{BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,0),Position=UDim2.fromScale(.5,.77),Size=UDim2.new(1,-20,0,32),Font=Enum.Font.GothamBold,Text="JijiHub",TextColor3=blue,TextSize=25,TextTransparency=1},stage)
+bot.Size=UDim2.fromOffset(8,8); bot.BackgroundTransparency=1; glow.Size=UDim2.fromOffset(20,20)
+task.wait(.25); tw(glow,.9,{Size=UDim2.fromOffset(205,91)}); tw(bot,.75,{Size=UDim2.fromOffset(67,59),BackgroundTransparency=0},Enum.EasingStyle.Back)
+task.delay(.55,function() tw(hi,.55,{TextTransparency=0}); tw(logo,.7,{TextTransparency=0}) end)
+task.spawn(function() while gui.Parent do tw(bot,1.15,{Position=UDim2.fromScale(.5,.31)}); tw(glow,1.15,{Size=UDim2.fromOffset(220,98),BackgroundTransparency=.28}); task.wait(1.15); tw(bot,1.15,{Position=UDim2.fromScale(.5,.35)}); tw(glow,1.15,{Size=UDim2.fromOffset(195,86),BackgroundTransparency=.12}); task.wait(1.15) end end)
+task.spawn(function() while gui.Parent do task.wait(3.2); for _,eye in ipairs(bot:GetChildren()) do if eye:IsA("Frame") and eye.Size.X.Offset==9 then tw(eye,.1,{Size=UDim2.fromOffset(9,2)}) end end; task.wait(.12); for _,eye in ipairs(bot:GetChildren()) do if eye:IsA("Frame") and eye.Size.X.Offset==9 then tw(eye,.12,{Size=UDim2.fromOffset(9,12)}) end end end end)
+local dragging=false; local startPos,dragStart
+bar.InputBegan:Connect(function(input) if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then dragging=true; dragStart=input.Position; startPos=win.Position; input.Changed:Connect(function() if input.UserInputState==Enum.UserInputState.End then dragging=false end end) end end)
+UIS.InputChanged:Connect(function(input) if dragging and (input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch) then local d=input.Position-dragStart; win.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y) end end)
+print("JijiHub welcome animation loaded.")
